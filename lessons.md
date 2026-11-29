@@ -337,4 +337,28 @@ For simple counter increments, an atomic update is generally sufficient. Row loc
 
 Transactions alone don't automatically eliminate every race condition. Isolation levels, constraints, locks and atomic operations all play a role.
 
+//REDIS 
+
+RESP - this talks to the redis server converting our redis query to redis server for execution like drizzle does with postgresql
+
+>lazy evaluation - it is when we dont contact the postgresql, and checks the redis chache and set it , and after expiration contact postgresql
+
+>const remaining = await redis.ttl(key);
+
+returns 120 means 120 seconds to expire
+if -1 the key is without expiration
+if  -2 then the key does not exist
+
+// how do we decide ttl
+A longer TTL generally improves cache hit rates but increases the potential duration of stale data. A shorter TTL reduces that duration but increases database traffic.
+
+
+GameboxD resource                   -      	Illustrative TTL
+Game descriptions                  -      		1–24 hours
+Game genres	                 -      	24 hours
+Trending games	                 -      	1–5 minutes
+Game ratings	                 -      	1–5 minutes with invalidation
+Search results	                 -      	30–120 seconds
+Unread notifications                 -      		Avoid caching initially
+Authorization permissions                 -      		Avoid or carefully manage caching
 
