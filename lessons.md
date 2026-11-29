@@ -278,3 +278,34 @@ cache: "no-store"	redis.set(), redis.get(), redis.del()
 
 Even with cache: "no-store", your backend can still retrieve information from Redis.
 
+
+![alt text](image-2.png)
+
+![alt text](image-3.png)
+
+// diff bw db.query vs db.select
+
+> in db.query if the data is empty it will return undefined and in db.select it will give empty array
+
+> in db.query.findfirst() it will return an OBJECT, and in db.query.findmany() will return an ARRAY
+
+// onConflictDoNothing()
+
+>If the same combination already exists and conflicts with its primary key, PostgreSQL skips the insertion instead of throwing a duplicate-key error.
+
+// returning()
+
+>.returning() returns an array containing the inserted rows, including database-generated values such as id and createdAt.
+
+[createdReview] is array destructuring.
+
+It extracts the first object from that array.
+
+// ACID in database
+
+ACID                       -             property	Meaning
+Atomicity                       -             	All operations succeed together or are rolled back
+Consistency	                       -             Transactions preserve required database constraints
+Isolation	                       -             Concurrent transactions interact according to isolation guarantees
+Durability	                       -             Committed changes survive failures within the database's durability guarantees
+
