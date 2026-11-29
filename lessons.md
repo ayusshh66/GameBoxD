@@ -309,3 +309,32 @@ Consistency	                       -             Transactions preserve required 
 Isolation	                       -             Concurrent transactions interact according to isolation guarantees
 Durability	                       -             Committed changes survive failures within the database's durability guarantees
 
+//RACE CONDITION
+
+>Solution 1 — Atomic update:
+await tx.update(games)
+    .set({
+        reviewCount: sql`${games.reviewCount} + 1`
+    })
+    .where(eq(games.id, gameId));
+  
+This avoids the separate read-modify-write sequence in JavaScript.
+
+PostgreSQL coordinates concurrent updates to the same row. Under its usual Read Committed isolation level, both successful increments will be applied
+
+>ROW LEVEL LOCKING
+
+const [game] = await tx
+    .select()
+    .from(games)
+    .where(eq(games.id, gameId))
+    .for("update"); // this the worker // FOR UPDATE acquires a row-level lock within the transaction.
+    ![alt text](image-4.png)
+
+    The second request waits for the first transaction to release its lock.
+
+For simple counter increments, an atomic update is generally sufficient. Row locking is useful when more complicated business logic depends on reading a consistent value before updating it.
+
+Transactions alone don't automatically eliminate every race condition. Isolation levels, constraints, locks and atomic operations all play a role.
+
+
