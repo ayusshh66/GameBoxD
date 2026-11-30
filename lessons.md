@@ -362,3 +362,40 @@ Search results	                 -      	30–120 seconds
 Unread notifications                 -      		Avoid caching initially
 Authorization permissions                 -      		Avoid or carefully manage caching
 
+export async function getOrSetCache<T>(
+    key: string,
+    fetcher: () => Promise<T>,
+    ttlSeconds = 300
+): Promise<T> {
+
+    // 1. Attempt to read Redis
+    try {
+        const cached = await redis.get(key);
+
+        if (cached !== null) {
+            return JSON.parse(cached) as T;
+        }
+    } catch (error) {
+        console.error("Redis read failed:", error);
+    }
+
+    // 2. Fall back to PostgreSQL
+    const freshData = await fetcher();
+
+    // 3. Attempt to populate Redis
+    if (freshData !== null && freshData !== undefined) {
+        try {
+            await redis.set(
+                key,
+                JSON.stringify(freshData),
+                "EX",
+                ttlSeconds
+            );
+        } catch (error) {
+            console.error("Redis write failed:", error);
+        }
+    }
+
+    // 4. Return data regardless of cache write failure
+    return freshData;
+}
